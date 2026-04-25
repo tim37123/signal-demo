@@ -88,14 +88,14 @@ function SignalStreamTab({ onSelectSignal, selectedSignalId }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard label="Total Signals" value={totalSignals} sublabel="Last 4 weeks" />
         <StatCard label="Pending" value={pending} sublabel="Awaiting rep action" tone="warning" />
         <StatCard label="Avg Response" value={`${avgResponse}m`} sublabel="Median time to action" />
         <StatCard label="Dismissal Rate" value={`${dismissalRate}%`} sublabel="Acceptable: <40%" tone="default" />
       </div>
 
-      <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-3">
+      <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-lg p-3">
         <span className="text-xs font-medium text-slate-500 uppercase tracking-wide pr-2">Filter</span>
         <select className="text-sm border border-slate-200 rounded px-2.5 py-1.5 bg-white" value={aeFilter} onChange={e => setAeFilter(e.target.value)}>
           <option value="">All AEs</option>
@@ -113,57 +113,59 @@ function SignalStreamTab({ onSelectSignal, selectedSignalId }) {
       </div>
 
       <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-              <th className="px-4 py-2.5 w-4"></th>
-              <th className="px-4 py-2.5">Time</th>
-              <th className="px-4 py-2.5">Account</th>
-              <th className="px-4 py-2.5">AE</th>
-              <th className="px-4 py-2.5">Signal</th>
-              <th className="px-4 py-2.5">Score</th>
-              <th className="px-4 py-2.5">Status</th>
-              <th className="px-4 py-2.5 text-right">Response</th>
-              <th className="px-4 py-2.5"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filtered.map(signal => (
-              <tr
-                key={signal.id}
-                className={`cursor-pointer hover:bg-slate-50 transition-colors ${selectedSignalId === signal.id ? 'bg-indigo-50 hover:bg-indigo-50' : ''}`}
-                onClick={() => onSelectSignal(signal)}
-              >
-                <td className="px-4 py-3"><FreshnessIndicator hours={signal.freshness_hours} /></td>
-                <td className="px-4 py-3 text-slate-600 whitespace-nowrap text-xs">{signal.timestamp}</td>
-                <td className="px-4 py-3 font-medium text-slate-900">{signal.account_name}</td>
-                <td className="px-4 py-3 text-slate-700">{signal.ae_name}</td>
-                <td className="px-4 py-3">
-                  <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border ${signalTypeColors[signal.signal_type]}`}>
-                    {signal.signal_type}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-slate-700 rounded-full" style={{ width: `${signal.composite_score}%` }}></div>
-                    </div>
-                    <span className="text-xs text-slate-600 font-mono">{signal.composite_score}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border capitalize ${statusStyles[signal.action_status]}`}>
-                    {signal.action_status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right text-xs text-slate-600 font-mono">
-                  {signal.time_to_action_minutes !== null ? `${signal.time_to_action_minutes}m` : "—"}
-                </td>
-                <td className="px-4 py-3 text-slate-400"><ChevronRight size={14} /></td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <th className="px-4 py-2.5 w-4"></th>
+                <th className="px-4 py-2.5">Time</th>
+                <th className="px-4 py-2.5">Account</th>
+                <th className="px-4 py-2.5">AE</th>
+                <th className="px-4 py-2.5">Signal</th>
+                <th className="px-4 py-2.5">Score</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5 text-right">Response</th>
+                <th className="px-4 py-2.5"></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map(signal => (
+                <tr
+                  key={signal.id}
+                  className={`cursor-pointer hover:bg-slate-50 transition-colors ${selectedSignalId === signal.id ? 'bg-indigo-50 hover:bg-indigo-50' : ''}`}
+                  onClick={() => onSelectSignal(signal)}
+                >
+                  <td className="px-4 py-3"><FreshnessIndicator hours={signal.freshness_hours} /></td>
+                  <td className="px-4 py-3 text-slate-600 whitespace-nowrap text-xs">{signal.timestamp}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">{signal.account_name}</td>
+                  <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{signal.ae_name}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border whitespace-nowrap ${signalTypeColors[signal.signal_type]}`}>
+                      {signal.signal_type}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-slate-700 rounded-full" style={{ width: `${signal.composite_score}%` }}></div>
+                      </div>
+                      <span className="text-xs text-slate-600 font-mono">{signal.composite_score}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border capitalize ${statusStyles[signal.action_status]}`}>
+                      {signal.action_status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs text-slate-600 font-mono">
+                    {signal.time_to_action_minutes !== null ? `${signal.time_to_action_minutes}m` : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-slate-400"><ChevronRight size={14} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -179,9 +181,9 @@ function SignalConfigTab({ modelLocked, onToggleLock }) {
 
   return (
     <div className="space-y-4">
-      <div className={`border rounded-lg p-4 flex items-center justify-between ${modelLocked ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`}>
+      <div className={`border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${modelLocked ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`}>
         <div className="flex items-center gap-3">
-          {modelLocked ? <Lock className="text-rose-600" size={20} /> : <Unlock className="text-emerald-600" size={20} />}
+          {modelLocked ? <Lock className="text-rose-600 flex-shrink-0" size={20} /> : <Unlock className="text-emerald-600 flex-shrink-0" size={20} />}
           <div>
             <div className={`text-sm font-semibold ${modelLocked ? 'text-rose-800' : 'text-emerald-800'}`}>
               {modelLocked ? "Model Locked — Measurement Window Active" : "Calibration Mode — Configuration Editable"}
@@ -193,7 +195,7 @@ function SignalConfigTab({ modelLocked, onToggleLock }) {
         </div>
         <button
           onClick={onToggleLock}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${modelLocked ? 'bg-white border border-rose-300 text-rose-700 hover:bg-rose-100' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex-shrink-0 ${modelLocked ? 'bg-white border border-rose-300 text-rose-700 hover:bg-rose-100' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
         >
           {modelLocked ? "Unlock Model" : "Lock Model for Measurement"}
         </button>
@@ -209,64 +211,66 @@ function SignalConfigTab({ modelLocked, onToggleLock }) {
             Test against last 7 days
           </button>
         </div>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-              <th className="px-4 py-2.5">Signal Type</th>
-              <th className="px-4 py-2.5">Enabled</th>
-              <th className="px-4 py-2.5 w-64">Weight</th>
-              <th className="px-4 py-2.5">Freshness Window</th>
-              <th className="px-4 py-2.5 text-right">Signals Fired</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {config.map(row => (
-              <tr key={row.id} className={modelLocked ? "bg-slate-50/50" : ""}>
-                <td className="px-4 py-3">
-                  <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border ${signalTypeColors[row.signal_type]}`}>
-                    {row.signal_type}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => updateRow(row.id, 'enabled', !row.enabled)}
-                    disabled={modelLocked}
-                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${row.enabled ? 'bg-emerald-500' : 'bg-slate-300'} ${modelLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                  >
-                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${row.enabled ? 'translate-x-5' : 'translate-x-1'}`} />
-                  </button>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={row.weight}
-                      disabled={modelLocked}
-                      onChange={(e) => updateRow(row.id, 'weight', parseInt(e.target.value))}
-                      className={`flex-1 ${modelLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    />
-                    <span className="text-xs font-mono text-slate-600 w-8">{row.weight}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <select
-                    value={row.freshness_window_hours}
-                    disabled={modelLocked}
-                    onChange={(e) => updateRow(row.id, 'freshness_window_hours', parseInt(e.target.value))}
-                    className={`text-xs border border-slate-200 rounded px-2 py-1 bg-white ${modelLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    <option value="4">4 hours</option>
-                    <option value="12">12 hours</option>
-                    <option value="24">24 hours</option>
-                  </select>
-                </td>
-                <td className="px-4 py-3 text-right text-xs font-mono text-slate-600">{row.fired_count}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <th className="px-4 py-2.5">Signal Type</th>
+                <th className="px-4 py-2.5">Enabled</th>
+                <th className="px-4 py-2.5 w-64">Weight</th>
+                <th className="px-4 py-2.5">Freshness Window</th>
+                <th className="px-4 py-2.5 text-right">Signals Fired</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {config.map(row => (
+                <tr key={row.id} className={modelLocked ? "bg-slate-50/50" : ""}>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border whitespace-nowrap ${signalTypeColors[row.signal_type]}`}>
+                      {row.signal_type}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => updateRow(row.id, 'enabled', !row.enabled)}
+                      disabled={modelLocked}
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${row.enabled ? 'bg-emerald-500' : 'bg-slate-300'} ${modelLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                    >
+                      <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${row.enabled ? 'translate-x-5' : 'translate-x-1'}`} />
+                    </button>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={row.weight}
+                        disabled={modelLocked}
+                        onChange={(e) => updateRow(row.id, 'weight', parseInt(e.target.value))}
+                        className={`flex-1 ${modelLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      />
+                      <span className="text-xs font-mono text-slate-600 w-8">{row.weight}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <select
+                      value={row.freshness_window_hours}
+                      disabled={modelLocked}
+                      onChange={(e) => updateRow(row.id, 'freshness_window_hours', parseInt(e.target.value))}
+                      className={`text-xs border border-slate-200 rounded px-2 py-1 bg-white ${modelLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <option value="4">4 hours</option>
+                      <option value="12">12 hours</option>
+                      <option value="24">24 hours</option>
+                    </select>
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs font-mono text-slate-600">{row.fired_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -305,13 +309,13 @@ function LatencyDashboardTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <StatCard label="Median Latency" value={`${median}m`} sublabel="Target: 75% reduction" tone="success" />
         <StatCard label="Baseline (pre-pilot)" value="6.2h" sublabel="Historical median" />
         <StatCard label="Reduction" value={`${Math.round((1 - median / 372) * 100)}%`} sublabel="Signal → first touch" tone="success" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <div className="text-sm font-semibold text-slate-900">Latency Distribution</div>
           <div className="text-xs text-slate-500 mt-0.5">Signal-to-first-touch time</div>
@@ -353,36 +357,38 @@ function LatencyDashboardTab() {
           <div className="text-sm font-semibold text-slate-900">Performance by AE</div>
           <div className="text-xs text-slate-500 mt-0.5">Sorted by median response time · Faster = top</div>
         </div>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-              <th className="px-4 py-2.5">AE</th>
-              <th className="px-4 py-2.5 text-right">Median Latency</th>
-              <th className="px-4 py-2.5 text-right">Total Signals</th>
-              <th className="px-4 py-2.5 text-right">Action Rate</th>
-              <th className="px-4 py-2.5">Pattern</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {aeStats.map((s, i) => {
-              const pattern = s.median !== null && s.median < 20 && s.actionRate > 70 ? { text: "Power user", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" } :
-                             s.median !== null && s.median < 90 && s.actionRate > 50 ? { text: "Healthy adoption", tone: "bg-blue-50 text-blue-700 border-blue-200" } :
-                             s.median !== null && s.actionRate < 50 ? { text: "Skeptic — enablement needed", tone: "bg-amber-50 text-amber-700 border-amber-200" } :
-                             { text: "Non-engaged — check channel", tone: "bg-rose-50 text-rose-700 border-rose-200" };
-              return (
-                <tr key={s.ae}>
-                  <td className="px-4 py-3 font-medium text-slate-900">{s.ae}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-700">{s.median !== null ? `${s.median}m` : "—"}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-600">{s.total}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-700">{s.actionRate}%</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border ${pattern.tone}`}>{pattern.text}</span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <th className="px-4 py-2.5">AE</th>
+                <th className="px-4 py-2.5 text-right">Median Latency</th>
+                <th className="px-4 py-2.5 text-right">Total Signals</th>
+                <th className="px-4 py-2.5 text-right">Action Rate</th>
+                <th className="px-4 py-2.5">Pattern</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {aeStats.map((s, i) => {
+                const pattern = s.median !== null && s.median < 20 && s.actionRate > 70 ? { text: "Power user", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" } :
+                               s.median !== null && s.median < 90 && s.actionRate > 50 ? { text: "Healthy adoption", tone: "bg-blue-50 text-blue-700 border-blue-200" } :
+                               s.median !== null && s.actionRate < 50 ? { text: "Skeptic — enablement needed", tone: "bg-amber-50 text-amber-700 border-amber-200" } :
+                               { text: "Non-engaged — check channel", tone: "bg-rose-50 text-rose-700 border-rose-200" };
+                return (
+                  <tr key={s.ae}>
+                    <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">{s.ae}</td>
+                    <td className="px-4 py-3 text-right font-mono text-slate-700">{s.median !== null ? `${s.median}m` : "—"}</td>
+                    <td className="px-4 py-3 text-right font-mono text-slate-600">{s.total}</td>
+                    <td className="px-4 py-3 text-right font-mono text-slate-700">{s.actionRate}%</td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border whitespace-nowrap ${pattern.tone}`}>{pattern.text}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -648,9 +654,9 @@ function OutcomesTab() {
   return (
     <div className="space-y-4">
       {/* Status banner */}
-      <div className="bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-200 rounded-lg p-4 flex items-center justify-between">
+      <div className="bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-white border border-indigo-200 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-white border border-indigo-200 flex items-center justify-center flex-shrink-0">
             <BarChart3 size={18} className="text-indigo-600" />
           </div>
           <div>
@@ -660,16 +666,16 @@ function OutcomesTab() {
             </div>
           </div>
         </div>
-        <div className="px-3 py-1.5 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-md border border-emerald-200">
+        <div className="px-3 py-1.5 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-md border border-emerald-200 self-start sm:self-auto">
           Tracking toward SCALE
         </div>
       </div>
 
       {/* Primary outcome metrics */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1.5">Incremental Lift</div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <div className="text-3xl font-semibold text-emerald-700">+{incrementalLift}%</div>
             <div className="flex items-center gap-0.5 text-xs text-emerald-600 font-medium">
               <ArrowUp size={12} />
@@ -689,7 +695,7 @@ function OutcomesTab() {
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1.5">Opps Created (Treatment)</div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <div className="text-3xl font-semibold text-slate-900">{totalTreatmentOpps}</div>
             <div className="text-xs text-slate-500">vs. {totalControlOpps} control</div>
           </div>
@@ -707,7 +713,7 @@ function OutcomesTab() {
 
       {/* Weekly trend vs. baseline vs. control */}
       <div className="bg-white border border-slate-200 rounded-lg p-5">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <div className="text-sm font-semibold text-slate-900">Weekly Opportunity Creation</div>
             <div className="text-xs text-slate-500 mt-0.5">Treatment vs. Control vs. Pre-dip baseline (33/wk historical average)</div>
@@ -767,7 +773,7 @@ function OutcomesTab() {
       </div>
 
       {/* Funnel comparison and Signal type performance */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <div className="text-sm font-semibold text-slate-900">Funnel: Treatment vs. Control</div>
           <div className="text-xs text-slate-500 mt-0.5">Where the lift accumulates through the funnel</div>
@@ -802,30 +808,32 @@ function OutcomesTab() {
             <div className="text-sm font-semibold text-slate-900">Opportunities by Signal Type</div>
             <div className="text-xs text-slate-500 mt-0.5">Treatment cohort · Last 6 weeks</div>
           </div>
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-                <th className="px-5 py-2.5">Signal</th>
-                <th className="px-5 py-2.5 text-right">Opps</th>
-                <th className="px-5 py-2.5 text-right">Avg Value</th>
-                <th className="px-5 py-2.5 text-right">Conversion</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {oppBySignalType.map(s => (
-                <tr key={s.type}>
-                  <td className="px-5 py-3">
-                    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border ${signalTypeColors[s.type] || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-                      {s.type}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-900 font-semibold">{s.opps}</td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-700">${(s.avg_value / 1000).toFixed(0)}k</td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-700">{s.conversion}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
+                  <th className="px-5 py-2.5">Signal</th>
+                  <th className="px-5 py-2.5 text-right">Opps</th>
+                  <th className="px-5 py-2.5 text-right">Avg Value</th>
+                  <th className="px-5 py-2.5 text-right">Conversion</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {oppBySignalType.map(s => (
+                  <tr key={s.type}>
+                    <td className="px-5 py-3">
+                      <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded border whitespace-nowrap ${signalTypeColors[s.type] || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                        {s.type}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-900 font-semibold">{s.opps}</td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-700">${(s.avg_value / 1000).toFixed(0)}k</td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-700">{s.conversion}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -835,45 +843,47 @@ function OutcomesTab() {
           <div className="text-sm font-semibold text-slate-900">Per-AE Pipeline Impact</div>
           <div className="text-xs text-slate-500 mt-0.5">Treatment outcome vs. AE's historical average · Pipeline value reflects treatment-sourced opportunities</div>
         </div>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
-              <th className="px-5 py-2.5">AE</th>
-              <th className="px-5 py-2.5 text-right">Opps (Treatment)</th>
-              <th className="px-5 py-2.5 text-right">Opps (Historical Avg)</th>
-              <th className="px-5 py-2.5 text-right">Lift</th>
-              <th className="px-5 py-2.5 text-right">Pipeline Value</th>
-              <th className="px-5 py-2.5">Adoption Signal</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {aeOutcomes.map(a => {
-              const isPositive = a.opps_treatment > a.opps_control_avg;
-              const isFlat = a.opps_treatment === a.opps_control_avg;
-              return (
-                <tr key={a.ae}>
-                  <td className="px-5 py-3 font-medium text-slate-900">{a.ae}</td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-900 font-semibold">{a.opps_treatment}</td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-600">{a.opps_control_avg}</td>
-                  <td className="px-5 py-3 text-right">
-                    <span className={`inline-flex items-center gap-0.5 font-mono font-semibold ${isPositive ? 'text-emerald-700' : isFlat ? 'text-slate-500' : 'text-rose-700'}`}>
-                      {isPositive ? <ArrowUp size={12} /> : isFlat ? <Minus size={12} /> : <ArrowDown size={12} />}
-                      {a.lift}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono text-slate-700">${(a.pipeline_value / 1000000).toFixed(2)}M</td>
-                  <td className="px-5 py-3">
-                    {a.ae === "Sarah Chen" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">Strong adopter</span>}
-                    {a.ae === "Emily Torres" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200">Healthy adoption</span>}
-                    {a.ae === "James Okafor" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">Lift despite friction</span>}
-                    {a.ae === "Marcus Webb" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-rose-50 text-rose-700 border-rose-200">Non-engaged — investigate</span>}
-                    {a.ae === "David Park" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200">Healthy adoption</span>}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <th className="px-5 py-2.5">AE</th>
+                <th className="px-5 py-2.5 text-right">Opps (Treatment)</th>
+                <th className="px-5 py-2.5 text-right">Opps (Historical Avg)</th>
+                <th className="px-5 py-2.5 text-right">Lift</th>
+                <th className="px-5 py-2.5 text-right">Pipeline Value</th>
+                <th className="px-5 py-2.5">Adoption Signal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {aeOutcomes.map(a => {
+                const isPositive = a.opps_treatment > a.opps_control_avg;
+                const isFlat = a.opps_treatment === a.opps_control_avg;
+                return (
+                  <tr key={a.ae}>
+                    <td className="px-5 py-3 font-medium text-slate-900 whitespace-nowrap">{a.ae}</td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-900 font-semibold">{a.opps_treatment}</td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-600">{a.opps_control_avg}</td>
+                    <td className="px-5 py-3 text-right">
+                      <span className={`inline-flex items-center gap-0.5 font-mono font-semibold ${isPositive ? 'text-emerald-700' : isFlat ? 'text-slate-500' : 'text-rose-700'}`}>
+                        {isPositive ? <ArrowUp size={12} /> : isFlat ? <Minus size={12} /> : <ArrowDown size={12} />}
+                        {a.lift}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono text-slate-700 whitespace-nowrap">${(a.pipeline_value / 1000000).toFixed(2)}M</td>
+                    <td className="px-5 py-3">
+                      {a.ae === "Sarah Chen" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap">Strong adopter</span>}
+                      {a.ae === "Emily Torres" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 whitespace-nowrap">Healthy adoption</span>}
+                      {a.ae === "James Okafor" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200 whitespace-nowrap">Lift despite friction</span>}
+                      {a.ae === "Marcus Webb" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-rose-50 text-rose-700 border-rose-200 whitespace-nowrap">Non-engaged — investigate</span>}
+                      {a.ae === "David Park" && <span className="inline-flex text-xs font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 whitespace-nowrap">Healthy adoption</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Interpretation footer */}
@@ -899,37 +909,45 @@ export default function AdminTool() {
   const [activeTab, setActiveTab] = useState('stream');
   const [modelLocked, setModelLocked] = useState(false);
   const [selectedSignal, setSelectedSignal] = useState(null);
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false);
 
   return (
     <div className="h-screen flex flex-col bg-slate-50 font-sans text-slate-900" style={{ fontFamily: "'Manrope', system-ui, -apple-system, sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-slate-900 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-md bg-slate-900 flex items-center justify-center flex-shrink-0">
             <Activity size={16} className="text-white" />
           </div>
           <div>
             <div className="text-sm font-bold text-slate-900 tracking-tight">Signal-to-Outreach Agent</div>
-            <div className="text-xs text-slate-500">Ops Admin · Revenue Operations</div>
+            <div className="text-xs text-slate-500 hidden sm:block">Ops Admin · Revenue Operations</div>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <div className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${modelLocked ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
             {modelLocked ? <Lock size={11} /> : <Unlock size={11} />}
-            {modelLocked ? 'Measurement Mode' : 'Calibration Mode'}
+            <span className="hidden sm:inline">{modelLocked ? 'Measurement Mode' : 'Calibration Mode'}</span>
           </div>
-          <div className="text-xs text-slate-500">GTM</div>
+          <button
+            onClick={() => setShowMobileSidebar(true)}
+            className="lg:hidden flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-violet-200 bg-violet-50 text-violet-700"
+          >
+            <Sparkles size={11} />
+            AI
+          </button>
+          <div className="text-xs text-slate-500 hidden sm:block">GTM</div>
         </div>
       </header>
 
       {/* Main area with sidebar */}
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto min-w-0">
           {/* Tabs */}
-          <div className="bg-white border-b border-slate-200 px-6">
-            <div className="flex gap-6">
+          <div className="bg-white border-b border-slate-200 px-4 sm:px-6 overflow-x-auto">
+            <div className="flex gap-4 sm:gap-6 min-w-max">
               {[
                 { id: 'stream', label: 'Signal Stream', icon: Zap },
                 { id: 'config', label: 'Configuration', icon: Target },
@@ -941,7 +959,7 @@ export default function AdminTool() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 py-3.5 px-1 border-b-2 text-sm font-medium transition-colors -mb-px ${
+                    className={`flex items-center gap-2 py-3.5 px-1 border-b-2 text-sm font-medium transition-colors -mb-px whitespace-nowrap ${
                       activeTab === tab.id ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700'
                     }`}
                   >
@@ -954,10 +972,10 @@ export default function AdminTool() {
           </div>
 
           {/* Tab content */}
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             {activeTab === 'stream' && (
               <SignalStreamTab
-                onSelectSignal={setSelectedSignal}
+                onSelectSignal={(signal) => { setSelectedSignal(signal); setShowMobileSidebar(true); }}
                 selectedSignalId={selectedSignal?.id}
               />
             )}
@@ -969,8 +987,32 @@ export default function AdminTool() {
           </div>
         </div>
 
-        {/* Right sidebar — AI Assistant */}
-        <aside className="w-96 border-l border-slate-200 flex-shrink-0">
+        {/* Mobile sidebar overlay */}
+        {showMobileSidebar && (
+          <>
+            <div
+              className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+              onClick={() => setShowMobileSidebar(false)}
+            />
+            <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-96 flex flex-col bg-white border-l border-slate-200 shadow-xl lg:hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 bg-slate-50 flex-shrink-0">
+                <span className="text-xs font-medium text-slate-600">AI Assistant</span>
+                <button onClick={() => setShowMobileSidebar(false)} className="text-slate-400 hover:text-slate-600">
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <AIAssistantPanel
+                  selectedSignal={selectedSignal}
+                  onClear={() => { setSelectedSignal(null); setShowMobileSidebar(false); }}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Right sidebar — AI Assistant (desktop) */}
+        <aside className="hidden lg:flex lg:flex-col w-96 border-l border-slate-200 flex-shrink-0">
           <AIAssistantPanel
             selectedSignal={selectedSignal}
             onClear={() => setSelectedSignal(null)}
